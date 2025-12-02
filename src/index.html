@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online E-Commerce Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #333333;
+        }
+
+        :root {
+            --primary-blue: #276EF1;
+            --secondary-orange: #FFB860;
+            --dark-gray: #333333;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @keyframes floatDelayed {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-30px);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 1s ease-out;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-float-delayed {
+            animation: floatDelayed 4s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-blue);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1e5bc4;
+        }
+
+        /* Utility Classes */
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-orange);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-secondary:hover {
+            opacity: 0.9;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            transform: scale(1.05);
+        }
+
+        .product-card img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            transition: transform 0.2s;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 9999;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        /* Responsive Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .products-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Sticky Navbar */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--secondary-orange);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div style="max-width: 1280px; margin: 0 auto; padding: 0 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; height: 4rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;" onclick="navigateTo('home')">
+                    <i class="fas fa-shopping-bag" style="font-size: 2rem; color: var(--primary-blue);"></i>
+                    <span style="font-size: 1.25rem; font-weight: 600; color: var(--dark-gray);">E-Commerce Store</span>
+                </div>
+                
+                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                    <button onclick="navigateTo('home')" class="nav-btn" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; border: none; background: transparent; cursor: pointer; color: var(--dark-gray);">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </button>
+                    
+                    <button onclick="navigateTo('products')" class="nav-btn" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; border: none; background: transparent; cursor: pointer; color: var(--dark-gray);">
+                        <i class="fas fa-box"></i>
+                        <span>Products</span>
+                    </button>
+                    
+                    <button onclick="navigateTo('cart')" class="nav-btn" style="position: relative; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; border: none; background: transparent; cursor: pointer; color: var(--dark-gray);">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Cart</span>
+                        <span id="cart-count" class="cart-badge hidden">0</span>
+                    </button>
+                    
+                    <button onclick="navigateTo('admin')" class="nav-btn" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; border: none; background: transparent; cursor: pointer; color: var(--dark-gray);">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Admin</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content"></main>
+
+    <!-- Footer -->
+    <footer id="footer" style="margin-top: 4rem; padding: 2rem; background: var(--dark-gray); color: white; text-align: center;">
+        <p>© 2025 Online E-Commerce Store | All Rights Reserved</p>
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script>
+        // ============================================
+        // DATA STORAGE & MANAGEMENT
+        // ============================================
+        
+        const defaultProducts = [
+            {
+                id: '1',
+                name: 'Premium Laptop',
+                category: 'Electronics',
+                description: 'High-performance laptop with stunning display and powerful processor for professionals and creators.',
+                price: 1299.99,
+                image_url: 'https://images.unsplash.com/photo-1758980034610-e6455de8f323?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBlbGVjdHJvbmljcyUyMGxhcHRvcHxlbnwxfHx8fDE3NjI2NjY1NjR8MA&ixlib=rb-4.1.0&q=80&w=1080',
+                created_at: new Date().toISOString()
+            },
+            {
+                id: '2',
+                name: 'Wireless Headphones',
+                category: 'Audio',
+                description: 'Premium wireless headphones with noise cancellation and superior sound quality for music lovers.',
+                price: 299.99,
+                image_url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3aXJlbGVzcyUyMGhlYWRwaG9uZXN8ZW58MXx8fHwxNzYyNjU1OTQyfDA&ixlib=rb-4.1.0&q=80&w=1080',
+                created_at: new Date().toISOString()
+            },
+            {
+                id: '3',
+                name: 'Smartphone Pro',
+                category: 'Mobile',
+                description: 'Latest smartphone with advanced camera system and lightning-fast performance.',
+                price: 999.99,
+                image_url: 'https://images.unsplash.com/photo-1741061963569-9d0ef54d10d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzbWFydHBob25lJTIwbW9iaWxlJTIwcGhvbmV8ZW58MXx8fHwxNzYyNjg5MDQ2fDA&ixlib=rb-4.1.0&q=80&w=1080',
+                created_at: new Date().toISOString()
+            },
+            {
+                id: '4',
+                name: 'Smart Watch',
+                category: 'Wearables',
+                description: 'Feature-packed smartwatch with health tracking and seamless connectivity.',
+                price: 399.99,
+                image_url: 'https://images.unsplash.com/photo-1579586337278-3befd40fd17a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzbWFydCUyMHdhdGNofGVufDF8fHx8MTc2MjYwMzExMHww&ixlib=rb-4.1.0&q=80&w=1080',
+                created_at: new Date().toISOString()
+            },
+            {
+                id: '5',
+                name: 'Professional Camera',
+                category: 'Photography',
+                description: 'High-resolution camera with advanced features for photography enthusiasts.',
+                price: 1899.99,
+                image_url: 'https://images.unsplash.com/photo-1579535984712-92fffbbaa266?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjYW1lcmElMjBwaG90b2dyYXBoeXxlbnwxfHx8fDE3NjI1OTM0MDJ8MA&ixlib=rb-4.1.0&q=80&w=1080',
+                created_at: new Date().toISOString()
+            },
+            {
+                id: '6',
+                name: 'Gaming Console',
+                category: 'Gaming',
+                description: 'Next-generation gaming console with immersive graphics and exclusive titles.',
+                price: 499.99,
+                image_url: 'https://images.unsplash.com/photo-1604846887565-640d2f52d564?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnYW1pbmclMjBjb25zb2xlfGVufDF8fHx8MTc2MjYyNjA5OXww&ixlib=rb-4.1.0&q=80&w=1080',
+                created_at: new Date().toISOString()
+            },
+            {
+                id: '7',
+                name: 'Tablet Pro',
+                category: 'Tablets',
+                description: 'Powerful tablet with stunning display perfect for work and entertainment.',
+                price: 799.99,
+                image_url: 'https://images.unsplash.com/photo-1714071803623-9594e3b77862?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx0YWJsZXQlMjBkZXZpY2V8ZW58MXx8fHwxNzYyNjcxMTQwfDA&ixlib=rb-4.1.0&q=80&w=1080',
+                created_at: new Date().toISOString()
+            },
+            {
+                id: '8',
+                name: 'Bluetooth Speaker',
+                category: 'Audio',
+                description: 'Portable speaker with powerful sound and long battery life for music on the go.',
+                price: 149.99,
+                image_url: 'https://images.unsplash.com/photo-1589256469067-ea99122bbdc4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxibHVldG9vdGglMjBzcGVha2VyfGVufDF8fHx8MTc2MjY5NjM1MHww&ixlib=rb-4.1.0&q=80&w=1080',
+                created_at: new Date().toISOString()
+            }
+        ];
+
+        // Initialize localStorage
+        function initializeStorage() {
+            if (!localStorage.getItem('products')) {
+                localStorage.setItem('products', JSON.stringify(defaultProducts));
+            }
+            if (!localStorage.getItem('cart')) {
+                localStorage.setItem('cart', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('orders')) {
+                localStorage.setItem('orders', JSON.stringify([]));
+            }
+        }
+
+        // Products
+        function getProducts() {
+            return JSON.parse(localStorage.getItem('products') || '[]');
+        }
+
+        function getProduct(id) {
+            const products = getProducts();
+            return products.find(p => p.id === id);
+        }
+
+        function addProduct(product) {
+            const products = getProducts();
+            const newProduct = {
+                ...product,
+                id: Date.now().toString(),
+                created_at: new Date().toISOString()
+            };
+            products.push(newProduct);
+            localStorage.setItem('products', JSON.stringify(products));
+            return newProduct;
+        }
+
+        function updateProduct(id, updates) {
+            const products = getProducts();
+            const index = products.findIndex(p => p.id === id);
+            if (index !== -1) {
+                products[index] = { ...products[index], ...updates };
+                localStorage.setItem('products', JSON.stringify(products));
+            }
+        }
+
+        function deleteProduct(id) {
+            const products = getProducts();
+            const filtered = products.filter(p => p.id !== id);
+            localStorage.setItem('products', JSON.stringify(filtered));
+        }
+
+        // Cart
+        function getCart() {
+            return JSON.parse(localStorage.getItem('cart') || '[]');
+        }
+
+        function addToCart(product, quantity = 1) {
+            const cart = getCart();
+            const existingIndex = cart.findIndex(item => item.product.id === product.id);
+            
+            if (existingIndex !== -1) {
+                cart[existingIndex].quantity += quantity;
+            } else {
+                cart.push({ product, quantity });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartBadge();
+            showToast(`${product.name} added to cart!`, 'success');
+        }
+
+        function updateCartQuantity(productId, quantity) {
+            const cart = getCart();
+            const index = cart.findIndex(item => item.product.id === productId);
+            
+            if (index !== -1) {
+                if (quantity <= 0) {
+                    cart.splice(index, 1);
+                } else {
+                    cart[index].quantity = quantity;
+                }
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartBadge();
+            }
+        }
+
+        function removeFromCart(productId) {
+            const cart = getCart();
+            const filtered = cart.filter(item => item.product.id !== productId);
+            localStorage.setItem('cart', JSON.stringify(filtered));
+            updateCartBadge();
+            showToast('Item removed from cart', 'success');
+        }
+
+        function clearCart() {
+            localStorage.setItem('cart', JSON.stringify([]));
+            updateCartBadge();
+        }
+
+        // Orders
+        function getOrders() {
+            return JSON.parse(localStorage.getItem('orders') || '[]');
+        }
+
+        function createOrder(customerName, customerEmail, customerPhone) {
+            const cart = getCart();
+            const items = cart.map(item => ({
+                product_id: item.product.id,
+                product_name: item.product.name,
+                quantity: item.quantity,
+                subtotal: item.product.price * item.quantity
+            }));
+            
+            const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+            
+            const order = {
+                order_id: Date.now().toString(),
+                customer_name: customerName,
+                customer_email: customerEmail,
+                customer_phone: customerPhone,
+                total_amount: total,
+                items,
+                created_at: new Date().toISOString()
+            };
+            
+            const orders = getOrders();
+            orders.push(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            
+            clearCart();
+            return order;
+        }
+
+        // Admin Auth
+        function checkAdminAuth(username, password) {
+            return username === 'admin' && password === 'admin123';
+        }
+
+        function isAdminLoggedIn() {
+            return localStorage.getItem('adminLoggedIn') === 'true';
+        }
+
+        function loginAdmin() {
+            localStorage.setItem('adminLoggedIn', 'true');
+        }
+
+        function logoutAdmin() {
+            localStorage.removeItem('adminLoggedIn');
+        }
+
+        // ============================================
+        // UI UTILITIES
+        // ============================================
+
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.borderLeft = `4px solid ${type === 'success' ? '#10b981' : '#ef4444'}`;
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}" style="color: ${type === 'success' ? '#10b981' : '#ef4444'}; font-size: 1.25rem;"></i>
+                    <span style="color: var(--dark-gray);">${message}</span>
+                </div>
+            `;
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function updateCartBadge() {
+            const cart = getCart();
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const badge = document.getElementById('cart-count');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // ============================================
+        // ROUTING & NAVIGATION
+        // ============================================
+
+        function navigateTo(page, param = null) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Update URL hash
+            if (param) {
+                window.location.hash = `${page}/${param}`;
+            } else {
+                window.location.hash = page;
+            }
+            
+            // Render page
+            renderPage(page, param);
+        }
+
+        function renderPage(page, param) {
+            const mainContent = document.getElementById('main-content');
+            const navbar = document.getElementById('navbar');
+            const footer = document.getElementById('footer');
+            
+            // Show/hide navbar and footer for admin page
+            if (page === 'admin') {
+                navbar.classList.add('hidden');
+                footer.classList.add('hidden');
+            } else {
+                navbar.classList.remove('hidden');
+                footer.classList.remove('hidden');
+            }
+            
+            switch(page) {
+                case 'home':
+                    renderHomePage();
+                    break;
+                case 'products':
+                    renderProductsPage();
+                    break;
+                case 'product-details':
+                    renderProductDetailsPage(param);
+                    break;
+                case 'cart':
+                    renderCartPage();
+                    break;
+                case 'checkout':
+                    renderCheckoutPage();
+                    break;
+                case 'admin':
+                    renderAdminPage();
+                    break;
+                default:
+                    renderHomePage();
+            }
+        }
+
+        // ============================================
+        // PAGE RENDERS
+        // ============================================
+
+        function renderHomePage() {
+            const products = getProducts();
+            const featuredProducts = products.slice(0, 4);
+            
+            document.getElementById('main-content').innerHTML = `
+                <!-- Hero Section -->
+                <section style="background: var(--primary-blue); padding: 5rem 1rem; position: relative; overflow: hidden;">
+                    <div style="max-width: 1280px; margin: 0 auto; text-align: center; position: relative; z-index: 10;">
+                        <h1 class="animate-fade-in" style="font-size: 3rem; color: white; margin-bottom: 1.5rem; line-height: 1.2;">
+                            Your Online Shopping Starts Here
+                        </h1>
+                        <p style="font-size: 1.25rem; color: rgba(255,255,255,0.9); margin-bottom: 2rem; max-width: 42rem; margin-left: auto; margin-right: auto;">
+                            A simple and clean e-commerce store for quick and easy shopping.
+                        </p>
+                        <button onclick="navigateTo('products')" class="btn-secondary" style="font-size: 1.125rem; padding: 1rem 2rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                            <i class="fas fa-shopping-bag" style="margin-right: 0.5rem;"></i>
+                            Shop Now
+                        </button>
+                    </div>
+                    
+                    <div class="animate-float" style="position: absolute; top: 2.5rem; left: 2.5rem; width: 5rem; height: 5rem; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                    <div class="animate-float-delayed" style="position: absolute; bottom: 2.5rem; right: 2.5rem; width: 8rem; height: 8rem; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                </section>
+
+                <!-- Categories Section -->
+                <section style="padding: 4rem 1rem; background: #f9fafb;">
+                    <div style="max-width: 1280px; margin: 0 auto;">
+                        <h2 style="font-size: 2rem; text-align: center; margin-bottom: 3rem; color: var(--dark-gray);">
+                            Shop by Category
+                        </h2>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+                            ${[
+                                { name: 'Electronics', icon: 'fa-laptop', color: 'var(--primary-blue)' },
+                                { name: 'Audio', icon: 'fa-headphones', color: 'var(--secondary-orange)' },
+                                { name: 'Mobile', icon: 'fa-mobile-alt', color: 'var(--primary-blue)' },
+                                { name: 'Wearables', icon: 'fa-watch', color: 'var(--secondary-orange)' }
+                            ].map(cat => `
+                                <button onclick="navigateTo('products')" style="background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border: none; cursor: pointer; transition: all 0.2s;">
+                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 0.75rem;">
+                                        <i class="fas ${cat.icon}" style="font-size: 3rem; color: ${cat.color};"></i>
+                                        <span style="font-size: 1.125rem; color: var(--dark-gray);">${cat.name}</span>
+                                    </div>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Featured Products -->
+                <section style="padding: 4rem 1rem;">
+                    <div style="max-width: 1280px; margin: 0 auto;">
+                        <h2 style="font-size: 2rem; text-align: center; margin-bottom: 3rem; color: var(--dark-gray);">
+                            Featured Products
+                        </h2>
+                        
+                        <div class="products-grid">
+                            ${featuredProducts.map(product => renderProductCard(product)).join('')}
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 3rem;">
+                            <button onclick="navigateTo('products')" class="btn-primary">
+                                View All Products
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderProductCard(product) {
+            return `
+                <div class="product-card">
+                    <div style="overflow: hidden;" onclick="navigateTo('product-details', '${product.id}')">
+                        <img src="${product.image_url}" alt="${product.name}">
+                    </div>
+                    <div style="padding: 1rem;">
+                        <div onclick="navigateTo('product-details', '${product.id}')" style="margin-bottom: 0.5rem;">
+                            <h3 style="font-size: 1.125rem; margin-bottom: 0.25rem; color: var(--dark-gray);">${product.name}</h3>
+                            <p style="font-size: 0.875rem; color: #6b7280; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                ${product.description}
+                            </p>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 1rem;">
+                            <span style="font-size: 1.25rem; color: var(--primary-blue); font-weight: 600;">
+                                $${product.price.toFixed(2)}
+                            </span>
+                            <button onclick="event.stopPropagation(); addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')}, 1)" 
+                                    style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 0.5rem; background: var(--primary-blue); color: white; border: none; cursor: pointer; transition: all 0.2s;">
+                                <i class="fas fa-cart-plus"></i>
+                                <span>Add to Cart</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProductsPage() {
+            const products = getProducts();
+            const categories = ['All', ...new Set(products.map(p => p.category))];
+            
+            document.getElementById('main-content').innerHTML = `
+                <div style="min-height: 100vh; background: #f9fafb; padding: 2rem 1rem;">
+                    <div style="max-width: 1280px; margin: 0 auto;">
+                        <h1 style="font-size: 2.5rem; margin-bottom: 2rem; color: var(--dark-gray);">
+                            Our Products
+                        </h1>
+
+                        <!-- Filters -->
+                        <div style="background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 1.5rem; margin-bottom: 2rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                                <i class="fas fa-sliders-h" style="color: var(--primary-blue);"></i>
+                                <h2 style="font-size: 1.25rem; color: var(--dark-gray);">Filters</h2>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
+                                <!-- Search -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                        Search Products
+                                    </label>
+                                    <div style="position: relative;">
+                                        <i class="fas fa-search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #9ca3af;"></i>
+                                        <input type="text" id="search-input" oninput="filterProducts()" 
+                                               placeholder="Search by name or description..." 
+                                               style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                                    </div>
+                                </div>
+
+                                <!-- Category -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                        Category
+                                    </label>
+                                    <select id="category-select" onchange="filterProducts()" 
+                                            style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem; color: var(--dark-gray);">
+                                        ${categories.map(cat => `<option value="${cat}">${cat}</option>`).join('')}
+                                    </select>
+                                </div>
+
+                                <!-- Price Range -->
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                        Price Range: $<span id="price-value">2000</span>
+                                    </label>
+                                    <input type="range" id="price-range" min="0" max="2000" value="2000" oninput="filterProducts()" 
+                                           style="width: 100%; accent-color: var(--primary-blue);">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Results Count -->
+                        <div style="margin-bottom: 1rem;">
+                            <p id="results-count" style="color: #6b7280;"></p>
+                        </div>
+
+                        <!-- Products Grid -->
+                        <div id="products-container" class="products-grid"></div>
+                    </div>
+                </div>
+            `;
+            
+            filterProducts();
+        }
+
+        function filterProducts() {
+            const products = getProducts();
+            const searchQuery = document.getElementById('search-input')?.value.toLowerCase() || '';
+            const selectedCategory = document.getElementById('category-select')?.value || 'All';
+            const maxPrice = parseFloat(document.getElementById('price-range')?.value || 2000);
+            
+            // Update price label
+            const priceLabel = document.getElementById('price-value');
+            if (priceLabel) priceLabel.textContent = maxPrice;
+            
+            const filtered = products.filter(product => {
+                const matchesSearch = product.name.toLowerCase().includes(searchQuery) ||
+                                    product.description.toLowerCase().includes(searchQuery);
+                const matchesCategory = selectedCategory === 'All' || product.category === selectedCategory;
+                const matchesPrice = product.price <= maxPrice;
+                
+                return matchesSearch && matchesCategory && matchesPrice;
+            });
+            
+            const resultsCount = document.getElementById('results-count');
+            if (resultsCount) {
+                resultsCount.textContent = `Showing ${filtered.length} product${filtered.length !== 1 ? 's' : ''}`;
+            }
+            
+            const container = document.getElementById('products-container');
+            if (container) {
+                if (filtered.length > 0) {
+                    container.innerHTML = filtered.map(product => renderProductCard(product)).join('');
+                } else {
+                    container.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 0;">
+                            <p style="font-size: 1.25rem; color: #6b7280;">No products found matching your criteria.</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function renderProductDetailsPage(productId) {
+            const product = getProduct(productId);
+            if (!product) {
+                document.getElementById('main-content').innerHTML = `
+                    <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+                        <p style="font-size: 1.25rem; color: #6b7280;">Product not found</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const allProducts = getProducts();
+            const relatedProducts = allProducts.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
+            let quantity = 1;
+            
+            document.getElementById('main-content').innerHTML = `
+                <div style="min-height: 100vh; background: #f9fafb; padding: 2rem 1rem;">
+                    <div style="max-width: 1280px; margin: 0 auto;">
+                        <!-- Back Button -->
+                        <button onclick="navigateTo('products')" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 2rem; color: #6b7280; background: none; border: none; cursor: pointer; font-size: 1rem;">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Back to Products</span>
+                        </button>
+
+                        <!-- Product Details -->
+                        <div style="background: white; border-radius: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); overflow: hidden; margin-bottom: 3rem;">
+                            <div style="display: grid; grid-template-columns: 1fr; gap: 2rem; padding: 2rem;">
+                                <!-- Product Image -->
+                                <div style="border-radius: 0.5rem; overflow: hidden; aspect-ratio: 1;">
+                                    <img src="${product.image_url}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
+
+                                <!-- Product Info -->
+                                <div style="display: flex; flex-direction: column; justify-content: center;">
+                                    <div style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; background: var(--secondary-orange); color: white; margin-bottom: 1rem; align-self: flex-start;">
+                                        ${product.category}
+                                    </div>
+                                    
+                                    <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: var(--dark-gray);">
+                                        ${product.name}
+                                    </h1>
+                                    
+                                    <p style="font-size: 1.25rem; margin-bottom: 1.5rem; color: #6b7280;">
+                                        ${product.description}
+                                    </p>
+                                    
+                                    <div style="font-size: 2.5rem; margin-bottom: 2rem; color: var(--primary-blue); font-weight: 600;">
+                                        $${product.price.toFixed(2)}
+                                    </div>
+
+                                    <!-- Quantity Selector -->
+                                    <div style="margin-bottom: 1.5rem;">
+                                        <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                            Quantity
+                                        </label>
+                                        <div style="display: flex; align-items: center; gap: 1rem;">
+                                            <button onclick="updateQuantity(-1)" style="width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; border: 2px solid var(--primary-blue); background: white; color: var(--primary-blue); cursor: pointer;">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <span id="quantity-display" style="font-size: 1.25rem; width: 3rem; text-align: center; color: var(--dark-gray);">1</span>
+                                            <button onclick="updateQuantity(1)" style="width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; border: 2px solid var(--primary-blue); background: white; color: var(--primary-blue); cursor: pointer;">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Add to Cart Button -->
+                                    <button id="add-to-cart-btn" onclick="addToCartFromDetails()" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; width: 100%; padding: 1rem; border-radius: 0.5rem; background: var(--primary-blue); color: white; border: none; cursor: pointer; font-size: 1.125rem; transition: all 0.2s;">
+                                        <i class="fas fa-shopping-cart" style="font-size: 1.5rem;"></i>
+                                        <span>Add to Cart</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Related Products -->
+                        ${relatedProducts.length > 0 ? `
+                            <section>
+                                <h2 style="font-size: 2rem; margin-bottom: 2rem; color: var(--dark-gray);">
+                                    Related Products
+                                </h2>
+                                <div class="products-grid">
+                                    ${relatedProducts.map(p => renderProductCard(p)).join('')}
+                                </div>
+                            </section>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            
+            // Store current product and quantity in window for access
+            window.currentProductDetails = { product, quantity: 1 };
+        }
+
+        function updateQuantity(change) {
+            if (!window.currentProductDetails) return;
+            
+            window.currentProductDetails.quantity = Math.max(1, window.currentProductDetails.quantity + change);
+            document.getElementById('quantity-display').textContent = window.currentProductDetails.quantity;
+        }
+
+        function addToCartFromDetails() {
+            if (!window.currentProductDetails) return;
+            
+            addToCart(window.currentProductDetails.product, window.currentProductDetails.quantity);
+            
+            const btn = document.getElementById('add-to-cart-btn');
+            btn.style.background = '#10b981';
+            btn.innerHTML = '<i class="fas fa-check" style="font-size: 1.5rem;"></i><span>Added to Cart!</span>';
+            
+            setTimeout(() => {
+                btn.style.background = 'var(--primary-blue)';
+                btn.innerHTML = '<i class="fas fa-shopping-cart" style="font-size: 1.5rem;"></i><span>Add to Cart</span>';
+            }, 2000);
+        }
+
+        function renderCartPage() {
+            const cart = getCart();
+            
+            if (cart.length === 0) {
+                document.getElementById('main-content').innerHTML = `
+                    <div style="min-height: 100vh; background: #f9fafb; padding: 2rem 1rem;">
+                        <div style="max-width: 1280px; margin: 0 auto;">
+                            <h1 style="font-size: 2.5rem; margin-bottom: 2rem; color: var(--dark-gray);">
+                                Shopping Cart
+                            </h1>
+                            
+                            <div style="background: white; border-radius: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 4rem; text-align: center;">
+                                <i class="fas fa-shopping-bag" style="font-size: 6rem; color: #d1d5db; margin-bottom: 1.5rem;"></i>
+                                <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: var(--dark-gray);">
+                                    Your cart is empty
+                                </h2>
+                                <p style="color: #6b7280; margin-bottom: 2rem;">
+                                    Start shopping to add items to your cart
+                                </p>
+                                <button onclick="navigateTo('products')" class="btn-primary">
+                                    Continue Shopping
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const subtotal = cart.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+            const tax = subtotal * 0.1;
+            const total = subtotal + tax;
+            
+            document.getElementById('main-content').innerHTML = `
+                <div style="min-height: 100vh; background: #f9fafb; padding: 2rem 1rem;">
+                    <div style="max-width: 1280px; margin: 0 auto;">
+                        <h1 style="font-size: 2.5rem; margin-bottom: 2rem; color: var(--dark-gray);">
+                            Shopping Cart
+                        </h1>
+
+                        <div style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+                            <!-- Cart Items -->
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                ${cart.map(item => `
+                                    <div style="background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 1.5rem;">
+                                        <div style="display: flex; gap: 1.5rem;">
+                                            <!-- Product Image -->
+                                            <div style="width: 8rem; height: 8rem; border-radius: 0.5rem; overflow: hidden; flex-shrink: 0;">
+                                                <img src="${item.product.image_url}" alt="${item.product.name}" style="width: 100%; height: 100%; object-fit: cover;">
+                                            </div>
+
+                                            <!-- Product Info -->
+                                            <div style="flex: 1;">
+                                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                                                    <div>
+                                                        <h3 style="font-size: 1.25rem; margin-bottom: 0.25rem; color: var(--dark-gray);">
+                                                            ${item.product.name}
+                                                        </h3>
+                                                        <p style="font-size: 0.875rem; color: #6b7280;">${item.product.category}</p>
+                                                    </div>
+                                                    <button onclick="removeFromCart('${item.product.id}'); renderCartPage();" style="color: #ef4444; background: none; border: none; cursor: pointer; padding: 0.5rem;">
+                                                        <i class="fas fa-trash" style="font-size: 1.25rem;"></i>
+                                                    </button>
+                                                </div>
+
+                                                <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 1rem;">
+                                                    <!-- Quantity Controls -->
+                                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                                        <button onclick="updateCartQuantity('${item.product.id}', ${item.quantity - 1}); renderCartPage();" 
+                                                                style="width: 2rem; height: 2rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; border: 2px solid var(--primary-blue); background: white; color: var(--primary-blue); cursor: pointer;">
+                                                            <i class="fas fa-minus"></i>
+                                                        </button>
+                                                        <span style="font-size: 1.125rem; width: 2rem; text-align: center; color: var(--dark-gray);">
+                                                            ${item.quantity}
+                                                        </span>
+                                                        <button onclick="updateCartQuantity('${item.product.id}', ${item.quantity + 1}); renderCartPage();" 
+                                                                style="width: 2rem; height: 2rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; border: 2px solid var(--primary-blue); background: white; color: var(--primary-blue); cursor: pointer;">
+                                                            <i class="fas fa-plus"></i>
+                                                        </button>
+                                                    </div>
+
+                                                    <!-- Price -->
+                                                    <div style="text-align: right;">
+                                                        <div style="font-size: 0.875rem; color: #6b7280;">
+                                                            $${item.product.price.toFixed(2)} each
+                                                        </div>
+                                                        <div style="font-size: 1.25rem; color: var(--primary-blue); font-weight: 600;">
+                                                            $${(item.product.price * item.quantity).toFixed(2)}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <!-- Order Summary -->
+                            <div>
+                                <div style="background: white; border-radius: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 1.5rem; position: sticky; top: 6rem;">
+                                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--dark-gray);">
+                                        Order Summary
+                                    </h2>
+
+                                    <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+                                        <div style="display: flex; justify-content: space-between; color: #6b7280;">
+                                            <span>Subtotal</span>
+                                            <span>$${subtotal.toFixed(2)}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; color: #6b7280;">
+                                            <span>Tax (10%)</span>
+                                            <span>$${tax.toFixed(2)}</span>
+                                        </div>
+                                        <div style="border-top: 1px solid #e5e7eb; padding-top: 1rem;">
+                                            <div style="display: flex; justify-content: space-between; font-size: 1.25rem; color: var(--dark-gray);">
+                                                <span>Total</span>
+                                                <span style="color: var(--primary-blue); font-weight: 600;">$${total.toFixed(2)}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <button onclick="navigateTo('checkout')" class="btn-primary" style="width: 100%; padding: 1rem; font-size: 1.125rem; margin-bottom: 0.75rem;">
+                                        Proceed to Checkout
+                                    </button>
+
+                                    <button onclick="navigateTo('products')" style="width: 100%; padding: 0.75rem; border-radius: 0.5rem; border: 2px solid var(--primary-blue); background: white; color: var(--primary-blue); cursor: pointer; transition: all 0.2s;">
+                                        Continue Shopping
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCheckoutPage() {
+            const cart = getCart();
+            const subtotal = cart.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+            const tax = subtotal * 0.1;
+            const total = subtotal + tax;
+            
+            document.getElementById('main-content').innerHTML = `
+                <div style="min-height: 100vh; background: #f9fafb; padding: 2rem 1rem;">
+                    <div style="max-width: 1280px; margin: 0 auto;">
+                        <h1 style="font-size: 2.5rem; margin-bottom: 2rem; color: var(--dark-gray);">
+                            Checkout
+                        </h1>
+
+                        <div style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+                            <!-- Checkout Form -->
+                            <div>
+                                <form id="checkout-form" onsubmit="handleCheckout(event)">
+                                    <!-- Customer Information -->
+                                    <div style="background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 1.5rem; margin-bottom: 1.5rem;">
+                                        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--dark-gray);">
+                                            Customer Information
+                                        </h2>
+                                        
+                                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                            <div>
+                                                <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                                    <i class="fas fa-user" style="margin-right: 0.5rem;"></i>Full Name *
+                                                </label>
+                                                <input type="text" id="customer-name" required placeholder="John Doe" 
+                                                       style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                                            </div>
+
+                                            <div>
+                                                <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                                    <i class="fas fa-envelope" style="margin-right: 0.5rem;"></i>Email Address *
+                                                </label>
+                                                <input type="email" id="customer-email" required placeholder="john@example.com" 
+                                                       style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                                            </div>
+
+                                            <div>
+                                                <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                                    <i class="fas fa-phone" style="margin-right: 0.5rem;"></i>Phone Number *
+                                                </label>
+                                                <input type="tel" id="customer-phone" required placeholder="+1 (555) 123-4567" 
+                                                       style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Shipping Address -->
+                                    <div style="background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 1.5rem; margin-bottom: 1.5rem;">
+                                        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--dark-gray);">
+                                            Shipping Address
+                                        </h2>
+                                        
+                                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                            <div>
+                                                <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                                    Street Address
+                                                </label>
+                                                <input type="text" placeholder="123 Main St" 
+                                                       style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                                            </div>
+
+                                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                                <div>
+                                                    <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                                        City
+                                                    </label>
+                                                    <input type="text" placeholder="New York" 
+                                                           style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                                                </div>
+
+                                                <div>
+                                                    <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                                        ZIP Code
+                                                    </label>
+                                                    <input type="text" placeholder="10001" 
+                                                           style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Payment Method -->
+                                    <div style="background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 1.5rem; margin-bottom: 1.5rem;">
+                                        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--dark-gray);">
+                                            <i class="fas fa-credit-card" style="margin-right: 0.5rem;"></i>Payment Method
+                                        </h2>
+                                        
+                                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                            <label style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border: 2px solid var(--primary-blue); border-radius: 0.5rem; cursor: pointer;">
+                                                <input type="radio" name="payment" value="credit-card" checked style="accent-color: var(--primary-blue);">
+                                                <span style="color: var(--dark-gray);">Credit Card</span>
+                                            </label>
+
+                                            <label style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border: 2px solid #e5e7eb; border-radius: 0.5rem; cursor: pointer;">
+                                                <input type="radio" name="payment" value="paypal" style="accent-color: var(--primary-blue);">
+                                                <span style="color: var(--dark-gray);">PayPal</span>
+                                            </label>
+
+                                            <label style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; border: 2px solid #e5e7eb; border-radius: 0.5rem; cursor: pointer;">
+                                                <input type="radio" name="payment" value="cash" style="accent-color: var(--primary-blue);">
+                                                <span style="color: var(--dark-gray);">Cash on Delivery</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn-primary" style="width: 100%; padding: 1rem; font-size: 1.125rem;">
+                                        Confirm Order
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Order Summary -->
+                            <div>
+                                <div style="background: white; border-radius: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 1.5rem; position: sticky; top: 6rem;">
+                                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--dark-gray);">
+                                        Order Summary
+                                    </h2>
+
+                                    <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+                                        ${cart.map(item => `
+                                            <div style="display: flex; gap: 0.75rem;">
+                                                <div style="width: 4rem; height: 4rem; border-radius: 0.5rem; overflow: hidden; flex-shrink: 0;">
+                                                    <img src="${item.product.image_url}" alt="${item.product.name}" style="width: 100%; height: 100%; object-fit: cover;">
+                                                </div>
+                                                <div style="flex: 1;">
+                                                    <p style="font-size: 0.875rem; color: var(--dark-gray);">
+                                                        ${item.product.name}
+                                                    </p>
+                                                    <p style="font-size: 0.75rem; color: #6b7280;">Qty: ${item.quantity}</p>
+                                                    <p style="font-size: 0.875rem; color: var(--primary-blue);">
+                                                        $${(item.product.price * item.quantity).toFixed(2)}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+
+                                    <div style="border-top: 1px solid #e5e7eb; padding-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                                        <div style="display: flex; justify-content: space-between; color: #6b7280;">
+                                            <span>Subtotal</span>
+                                            <span>$${subtotal.toFixed(2)}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; color: #6b7280;">
+                                            <span>Tax (10%)</span>
+                                            <span>$${tax.toFixed(2)}</span>
+                                        </div>
+                                        <div style="border-top: 1px solid #e5e7eb; padding-top: 0.75rem;">
+                                            <div style="display: flex; justify-content: space-between; font-size: 1.25rem; color: var(--dark-gray);">
+                                                <span>Total</span>
+                                                <span style="color: var(--primary-blue); font-weight: 600;">$${total.toFixed(2)}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleCheckout(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('customer-name').value;
+            const email = document.getElementById('customer-email').value;
+            const phone = document.getElementById('customer-phone').value;
+            
+            createOrder(name, email, phone);
+            
+            // Show success message
+            document.getElementById('main-content').innerHTML = `
+                <div style="min-height: 100vh; background: #f9fafb; padding: 2rem 1rem;">
+                    <div style="max-width: 48rem; margin: 0 auto;">
+                        <div style="background: white; border-radius: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 3rem; text-align: center;">
+                            <i class="fas fa-check-circle" style="font-size: 6rem; color: #10b981; margin-bottom: 1.5rem;"></i>
+                            <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: var(--dark-gray);">
+                                Order Placed Successfully!
+                            </h1>
+                            <p style="font-size: 1.25rem; color: #6b7280; margin-bottom: 2rem;">
+                                Thank you for your purchase. We've sent a confirmation email to ${email}
+                            </p>
+                            <div style="display: flex; gap: 1rem; justify-content: center;">
+                                <button onclick="navigateTo('products')" class="btn-primary">
+                                    Continue Shopping
+                                </button>
+                                <button onclick="navigateTo('home')" style="padding: 0.75rem 2rem; border-radius: 0.5rem; border: 2px solid var(--primary-blue); background: white; color: var(--primary-blue); cursor: pointer; transition: all 0.2s; font-weight: 500;">
+                                    Back to Home
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showToast('Order placed successfully!', 'success');
+        }
+
+        function renderAdminPage() {
+            if (!isAdminLoggedIn()) {
+                renderAdminLogin();
+                return;
+            }
+            
+            renderAdminDashboard();
+        }
+
+        function renderAdminLogin() {
+            document.getElementById('main-content').innerHTML = `
+                <div style="min-height: 100vh; background: #f9fafb; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+                    <div style="background: white; border-radius: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 2rem; width: 100%; max-width: 28rem;">
+                        <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                            <div style="width: 4rem; height: 4rem; border-radius: 50%; background: var(--primary-blue); display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-lock" style="font-size: 2rem; color: white;"></i>
+                            </div>
+                        </div>
+                        
+                        <h1 style="font-size: 2rem; text-align: center; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                            Admin Login
+                        </h1>
+                        <p style="text-align: center; color: #6b7280; margin-bottom: 1.5rem;">
+                            Enter your credentials to access the admin panel
+                        </p>
+
+                        <div id="login-error" class="hidden" style="background: #fef2f2; border: 1px solid #fca5a5; color: #dc2626; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;"></div>
+
+                        <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                    Username
+                                </label>
+                                <input type="text" id="admin-username" required placeholder="admin" 
+                                       style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                            </div>
+
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                    Password
+                                </label>
+                                <input type="password" id="admin-password" required placeholder="••••••••" 
+                                       style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                            </div>
+
+                            <button type="submit" class="btn-primary" style="width: 100%; padding: 0.75rem;">
+                                Sign In
+                            </button>
+                        </form>
+
+                        <p style="font-size: 0.875rem; text-align: center; color: #6b7280; margin-top: 1rem;">
+                            Demo credentials: admin / admin123
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+            
+            if (checkAdminAuth(username, password)) {
+                loginAdmin();
+                showToast('Welcome, Admin!', 'success');
+                renderAdminDashboard();
+            } else {
+                const errorDiv = document.getElementById('login-error');
+                errorDiv.textContent = 'Invalid username or password';
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        function renderAdminDashboard() {
+            const products = getProducts();
+            const orders = getOrders();
+            const totalRevenue = orders.reduce((sum, order) => sum + order.total_amount, 0);
+            
+            window.adminTab = window.adminTab || 'dashboard';
+            
+            document.getElementById('main-content').innerHTML = `
+                <div style="min-height: 100vh; display: flex; background: #f9fafb;">
+                    <!-- Sidebar -->
+                    <div style="width: 16rem; min-height: 100vh; background: var(--dark-gray); box-shadow: 0 0 12px rgba(0,0,0,0.1);">
+                        <div style="padding: 1.5rem;">
+                            <h2 style="font-size: 1.25rem; color: white; margin-bottom: 2rem;">Admin Dashboard</h2>
+                            
+                            <nav style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <button onclick="window.adminTab='dashboard'; renderAdminDashboard();" 
+                                        style="width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.2s; ${window.adminTab === 'dashboard' ? 'background: rgba(255,255,255,0.1); color: black;' : 'background: transparent; color: black;'}">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>Dashboard</span>
+                                </button>
+
+                                <button onclick="window.adminTab='products'; renderAdminDashboard();" 
+                                        style="width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.2s; ${window.adminTab === 'products' ? 'background: rgba(255,255,255,0.1); color: black;' : 'background: transparent; color: black;'}">
+                                    <i class="fas fa-box"></i>
+                                    <span>Products</span>
+                                </button>
+
+                                <button onclick="window.adminTab='orders'; renderAdminDashboard();" 
+                                        style="width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.2s; ${window.adminTab === 'orders' ? 'background: rgba(255,255,255,0.1); color: black;' : 'background: transparent; color: black;'}">
+                                    <i class="fas fa-shopping-bag"></i>
+                                    <span>Orders</span>
+                                </button>
+
+                                <button onclick="handleAdminLogout();" 
+                                        style="width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.2s; background: transparent; color: red; margin-top: 2rem;">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </nav>
+                        </div>
+                    </div>
+
+                    <!-- Main Content -->
+                    <div style="flex: 1; padding: 2rem;">
+                        ${window.adminTab === 'dashboard' ? `
+                            <div>
+                                <h1 style="font-size: 2rem; margin-bottom: 2rem; color: var(--dark-gray);">
+                                    Dashboard Overview
+                                </h1>
+
+                                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem;">
+                                    <div style="background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 1.5rem;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                                            <div style="width: 3rem; height: 3rem; border-radius: 0.5rem; background: var(--primary-blue); display: flex; align-items: center; justify-content: center;">
+                                                <i class="fas fa-box" style="font-size: 1.5rem; color: white;"></i>
+                                            </div>
+                                            <i class="fas fa-arrow-up" style="color: #10b981;"></i>
+                                        </div>
+                                        <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.25rem;">Total Products</p>
+                                        <p style="font-size: 2rem; color: var(--dark-gray);">${products.length}</p>
+                                    </div>
+
+                                    <div style="background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 1.5rem;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                                            <div style="width: 3rem; height: 3rem; border-radius: 0.5rem; background: var(--secondary-orange); display: flex; align-items: center; justify-content: center;">
+                                                <i class="fas fa-shopping-bag" style="font-size: 1.5rem; color: white;"></i>
+                                            </div>
+                                            <i class="fas fa-arrow-up" style="color: #10b981;"></i>
+                                        </div>
+                                        <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.25rem;">Total Orders</p>
+                                        <p style="font-size: 2rem; color: var(--dark-gray);">${orders.length}</p>
+                                    </div>
+
+                                    <div style="background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 1.5rem;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                                            <div style="width: 3rem; height: 3rem; border-radius: 0.5rem; background: #10b981; display: flex; align-items: center; justify-content: center;">
+                                                <i class="fas fa-dollar-sign" style="font-size: 1.5rem; color: white;"></i>
+                                            </div>
+                                            <i class="fas fa-arrow-up" style="color: #10b981;"></i>
+                                        </div>
+                                        <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.25rem;">Total Revenue</p>
+                                        <p style="font-size: 2rem; color: var(--dark-gray);">$${totalRevenue.toFixed(2)}</p>
+                                    </div>
+                                </div>
+
+                                <div style="background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 1.5rem;">
+                                    <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: var(--dark-gray);">
+                                        Recent Orders
+                                    </h2>
+                                    ${orders.length > 0 ? `
+                                        <div style="overflow-x: auto;">
+                                            <table style="width: 100%; border-collapse: collapse;">
+                                                <thead>
+                                                    <tr style="border-bottom: 1px solid #e5e7eb;">
+                                                        <th style="text-align: left; padding: 0.75rem 1rem;">Order ID</th>
+                                                        <th style="text-align: left; padding: 0.75rem 1rem;">Customer</th>
+                                                        <th style="text-align: left; padding: 0.75rem 1rem;">Email</th>
+                                                        <th style="text-align: right; padding: 0.75rem 1rem;">Total</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    ${orders.slice(-5).reverse().map(order => `
+                                                        <tr style="border-bottom: 1px solid #e5e7eb;">
+                                                            <td style="padding: 0.75rem 1rem;">#${order.order_id}</td>
+                                                            <td style="padding: 0.75rem 1rem;">${order.customer_name}</td>
+                                                            <td style="padding: 0.75rem 1rem;">${order.customer_email}</td>
+                                                            <td style="padding: 0.75rem 1rem; text-align: right; color: var(--primary-blue);">$${order.total_amount.toFixed(2)}</td>
+                                                        </tr>
+                                                    `).join('')}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    ` : `
+                                        <p style="color: #6b7280; text-align: center; padding: 2rem;">No orders yet</p>
+                                    `}
+                                </div>
+                            </div>
+                        ` : window.adminTab === 'products' ? `
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                                    <h1 style="font-size: 2rem; color: var(--dark-gray);">
+                                        Products Management
+                                    </h1>
+                                    <button onclick="showAddProductModal()" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; border-radius: 0.5rem; background: var(--primary-blue); color: white; border: none; cursor: pointer; transition: all 0.2s;">
+                                        <i class="fas fa-plus"></i>
+                                        <span>Add Product</span>
+                                    </button>
+                                </div>
+
+                                <div style="background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;">
+                                    <table style="width: 100%; border-collapse: collapse;">
+                                        <thead style="background: #f9fafb;">
+                                            <tr style="border-bottom: 1px solid #e5e7eb;">
+                                                <th style="text-align: left; padding: 1rem 1.5rem;">Image</th>
+                                                <th style="text-align: left; padding: 1rem 1.5rem;">Name</th>
+                                                <th style="text-align: left; padding: 1rem 1.5rem;">Category</th>
+                                                <th style="text-align: right; padding: 1rem 1.5rem;">Price</th>
+                                                <th style="text-align: right; padding: 1rem 1.5rem;">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${products.map(product => `
+                                                <tr style="border-bottom: 1px solid #e5e7eb;">
+                                                    <td style="padding: 1rem 1.5rem;">
+                                                        <img src="${product.image_url}" alt="${product.name}" style="width: 4rem; height: 4rem; object-fit: cover; border-radius: 0.5rem;">
+                                                    </td>
+                                                    <td style="padding: 1rem 1.5rem;">${product.name}</td>
+                                                    <td style="padding: 1rem 1.5rem;">${product.category}</td>
+                                                    <td style="padding: 1rem 1.5rem; text-align: right;">$${product.price.toFixed(2)}</td>
+                                                    <td style="padding: 1rem 1.5rem;">
+                                                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                                            <button onclick="showEditProductModal('${product.id}')" style="padding: 0.5rem; background: none; border: none; color: var(--primary-blue); cursor: pointer;">
+                                                                <i class="fas fa-edit" style="font-size: 1.25rem;"></i>
+                                                            </button>
+                                                            <button onclick="handleDeleteProduct('${product.id}')" style="padding: 0.5rem; background: none; border: none; color: #ef4444; cursor: pointer;">
+                                                                <i class="fas fa-trash" style="font-size: 1.25rem;"></i>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        ` : `
+                            <div>
+                                <h1 style="font-size: 2rem; margin-bottom: 2rem; color: var(--dark-gray);">
+                                    Orders Management
+                                </h1>
+
+                                <div style="background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;">
+                                    ${orders.length > 0 ? `
+                                        <div style="divide-y divide-gray-200;">
+                                            ${orders.map(order => `
+                                                <div style="padding: 1.5rem; border-bottom: 1px solid #e5e7eb;">
+                                                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                                                        <div>
+                                                            <h3 style="font-size: 1.125rem; margin-bottom: 0.25rem; color: var(--dark-gray);">
+                                                                Order #${order.order_id}
+                                                            </h3>
+                                                            <p style="font-size: 0.875rem; color: #6b7280;">
+                                                                ${new Date(order.created_at).toLocaleDateString()}
+                                                            </p>
+                                                        </div>
+                                                        <div style="text-align: right;">
+                                                            <p style="font-size: 1.5rem; color: var(--primary-blue);">
+                                                                $${order.total_amount.toFixed(2)}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; font-size: 0.875rem;">
+                                                        <div>
+                                                            <p style="color: #6b7280;">Customer</p>
+                                                            <p style="color: var(--dark-gray);">${order.customer_name}</p>
+                                                        </div>
+                                                        <div>
+                                                            <p style="color: #6b7280;">Email</p>
+                                                            <p style="color: var(--dark-gray);">${order.customer_email}</p>
+                                                        </div>
+                                                        <div>
+                                                            <p style="color: #6b7280;">Phone</p>
+                                                            <p style="color: var(--dark-gray);">${order.customer_phone}</p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        <p style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.5rem;">Items:</p>
+                                                        <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                                            ${order.items.map(item => `
+                                                                <p style="font-size: 0.875rem; color: var(--dark-gray);">
+                                                                    ${item.product_name} × ${item.quantity} - $${item.subtotal.toFixed(2)}
+                                                                </p>
+                                                            `).join('')}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    ` : `
+                                        <p style="color: #6b7280; text-align: center; padding: 4rem;">No orders yet</p>
+                                    `}
+                                </div>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleAdminLogout() {
+            logoutAdmin();
+            showToast('Logged out successfully', 'success');
+            navigateTo('home');
+        }
+
+        function showAddProductModal() {
+            window.editingProductId = null;
+            showProductModal();
+        }
+
+        function showEditProductModal(productId) {
+            window.editingProductId = productId;
+            const product = getProduct(productId);
+            showProductModal(product);
+        }
+
+        function showProductModal(product = null) {
+            const modalHtml = `
+                <div class="modal-overlay" onclick="if(event.target === this) closeProductModal()">
+                    <div class="modal-content">
+                        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--dark-gray);">
+                            ${product ? 'Edit Product' : 'Add New Product'}
+                        </h2>
+
+                        <form id="product-form" onsubmit="handleProductSubmit(event)">
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                        Product Name *
+                                    </label>
+                                    <input type="text" id="product-name" required value="${product?.name || ''}" placeholder="Enter product name" 
+                                           style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                                </div>
+
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                        Category *
+                                    </label>
+                                    <input type="text" id="product-category" required value="${product?.category || ''}" placeholder="e.g., Electronics, Audio, Mobile" 
+                                           style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                                </div>
+
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                        Description *
+                                    </label>
+                                    <textarea id="product-description" required placeholder="Enter product description" 
+                                              style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem; min-height: 100px;">${product?.description || ''}</textarea>
+                                </div>
+
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                        Price *
+                                    </label>
+                                    <input type="number" step="0.01" id="product-price" required value="${product?.price || ''}" placeholder="0.00" 
+                                           style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                                </div>
+
+                                <div>
+                                    <label style="display: block; font-size: 0.875rem; margin-bottom: 0.5rem; color: var(--dark-gray);">
+                                        Image URL *
+                                    </label>
+                                    <input type="url" id="product-image" required value="${product?.image_url || ''}" placeholder="https://example.com/image.jpg" 
+                                           style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem;">
+                                </div>
+
+                                <div style="display: flex; gap: 1rem; padding-top: 1rem;">
+                                    <button type="submit" class="btn-primary" style="flex: 1; padding: 0.75rem;">
+                                        ${product ? 'Update Product' : 'Add Product'}
+                                    </button>
+                                    <button type="button" onclick="closeProductModal()" style="flex: 1; padding: 0.75rem; border-radius: 0.5rem; border: 2px solid #e5e7eb; background: white; color: var(--dark-gray); cursor: pointer; transition: all 0.2s;">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+        }
+
+        function closeProductModal() {
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) modal.remove();
+        }
+
+        function handleProductSubmit(event) {
+            event.preventDefault();
+            
+            const productData = {
+                name: document.getElementById('product-name').value,
+                category: document.getElementById('product-category').value,
+                description: document.getElementById('product-description').value,
+                price: parseFloat(document.getElementById('product-price').value),
+                image_url: document.getElementById('product-image').value
+            };
+            
+            if (window.editingProductId) {
+                updateProduct(window.editingProductId, productData);
+                showToast('Product updated successfully!', 'success');
+            } else {
+                addProduct(productData);
+                showToast('Product added successfully!', 'success');
+            }
+            
+            closeProductModal();
+            renderAdminDashboard();
+        }
+
+        function handleDeleteProduct(productId) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                deleteProduct(productId);
+                showToast('Product deleted successfully', 'success');
+                renderAdminDashboard();
+            }
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+
+        // Initialize app on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeStorage();
+            updateCartBadge();
+            
+            // Handle initial route
+            const hash = window.location.hash.slice(1);
+            if (hash) {
+                if (hash.startsWith('product-details/')) {
+                    const productId = hash.split('/')[1];
+                    renderPage('product-details', productId);
+                } else {
+                    renderPage(hash);
+                }
+            } else {
+                renderPage('home');
+            }
+            
+            // Handle hash changes
+            window.addEventListener('hashchange', function() {
+                const hash = window.location.hash.slice(1);
+                if (hash.startsWith('product-details/')) {
+                    const productId = hash.split('/')[1];
+                    renderPage('product-details', productId);
+                } else {
+                    renderPage(hash || 'home');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
